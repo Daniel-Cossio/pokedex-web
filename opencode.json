@@ -6,7 +6,7 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "Colab Tier 2 L4",
       "options": {
-        "baseURL": "https://crossword-foto-foam-interact.trycloudflare.com/v1",
+        "baseURL": "https://just-battle-drops-rico.trycloudflare.com/v1",
         "apiKey": "sk-colab-tier2"
       },
       "models": {

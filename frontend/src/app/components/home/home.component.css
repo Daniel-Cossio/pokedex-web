@@ -14,11 +14,7 @@
 }
 
 .tab-btn {
-  background: transparent;
-  color: var(--text-secondary);
-  border: 1px solid transparent;
   padding: 0.5rem 1.5rem;
-  border-radius: 20px;
   font-family: inherit;
   font-weight: 600;
   cursor: pointer;
@@ -26,14 +22,7 @@
 }
 
 .tab-btn:hover {
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--text-primary);
-}
-
-.tab-btn.active {
-  background: var(--accent-color);
-  color: white;
-  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+  transform: translateY(-2px);
 }
 
 .pokemon-grid {
@@ -55,9 +44,8 @@
   position: absolute;
   top: 1rem;
   left: 1rem;
-  color: rgba(255, 255, 255, 0.2);
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.75rem;
 }
 
 .mini-card img {
