@@ -1,24 +1,16 @@
-# 🔴 Pokédex Pro Wiki - Proyecto Full-Stack
+# 🔴 Pokédex Pro Wiki - Frontend Only
 
-Pokédex Pro es una enciclopedia Pokémon de alto rendimiento y diseño premium (*Dark Mode / Glassmorphism*), diseñada para ofrecer una experiencia de usuario fluida y datos de combate precisos. El proyecto utiliza una arquitectura de **Backend for Frontend (BFF)** para consolidar datos de la PokéAPI y servirlos de forma optimizada y localizada al español.
+Pokédex Pro es una enciclopedia Pokémon de alto rendimiento y diseño premium (*Dark Mode / Glassmorphism*), diseñada para ofrecer una experiencia de usuario fluida y datos de combate precisos. 
+
+**Versión actual:** Frontend-only con integración directa a PokéAPI (sin backend).
 
 ---
 
 ## 🏗️ Arquitectura y Tecnologías
 
-El proyecto está organizado en un monorepo con una separación clara entre lógica de negocio/agregación y presentación.
+El proyecto está organizado como una aplicación frontend que consume directamente la API pública de Pokémon.
 
-### 1. ⚙️ Backend (BFF - Backend for Frontend)
-- **Localización:** `/backend`
-- **Lenguaje:** `Java 17 (LTS)`
-- **Framework:** `Spring Boot 4.0.5`
-- **Gestor de Construcción:** `Gradle 8.12.1`
-- **Lógica de Negocio:** 
-  - Agregación multithreaded de PokéAPI.
-  - Motor dinámico de efectividad de tipos (Generación VI+).
-  - Diccionario de traducción nativo para tipos, habilidades, movimientos y grupos huevo.
-
-### 2. 🎨 Frontend (Diseño Premium)
+### 🎨 Frontend (Diseño Premium)
 - **Localización:** `/frontend`
 - **Framework:** `Angular 21.2.x` (Arquitectura Zoneless)
 - **Gestión de Estado:** `Angular Signals`
@@ -27,6 +19,10 @@ El proyecto está organizado en un monorepo con una separación clara entre lóg
   - **Glassmorphism:** Paneles traslúcidos con desenfoque de fondo.
   - **Dark Mode:** Paleta de colores optimizada para legibilidad.
   - **Performance:** Carga perezosa (Lazy loading) de movimientos y optimización de imágenes.
+- **Integración API:**
+  - **PokéAPI Directa:** Consumo directo de `https://pokeapi.co/api/v2`
+  - **Datos Locales:** Traducciones, tabla de efectividad y cálculos implementados en frontend
+  - **Sin Backend:** Despliegue simplificado en Netlify/Vercel
 
 ---
 
@@ -51,50 +47,32 @@ El proyecto está organizado en un monorepo con una separación clara entre lóg
 ## 🛠️ Instalación y Configuración Local
 
 ### Prerrequisitos
-- **Java 17+**
-- **Node.js 25+** (LTS recomendado para npm)
+- **Node.js 20+** (LTS recomendado para npm)
 - **Angular CLI (`npm install -g @angular/cli`)**
 
 ### Pasos para Ejecutar
-1. **Backend:**
-   ```powershell
-   cd backend
-   ./gradlew bootRun
-   ```
-   El backend estará disponible en `http://localhost:8080/api/pokemon`
-
-2. **Frontend:**
-   ```powershell
-   cd frontend
-   npm install
-   npx ng serve --port 4200
-   ```
-   Accede a la interfaz en `http://localhost:4200`
+```powershell
+cd frontend
+npm install
+npx ng serve --port 4200
+```
+Accede a la interfaz en `http://localhost:4200`
 
 ---
 
 ## 🚀 Despliegue (Production Ready)
 
-### Gestión de IPs Dinámicas (Environments)
-El proyecto utiliza el sistema de **Environments** de Angular para evitar URLs harcodeadas.
-- **Local:** Usa `src/environments/environment.development.ts`.
-- **Producción:** Usa `src/environments/environment.ts`.
+### Frontend (Netlify / Vercel)
+1. Conecta tu repositorio de GitHub
+2. Selecciona el directorio `frontend` como raíz
+3. Comando de construcción: `npm run build`
+4. Directorio de salida: `dist/pokedex-frontend/browser`
+5. La aplicación consume PokéAPI directamente (sin necesidad de backend)
 
-#### Despliegue del Backend (Render / Docker)
-Render no tiene un entorno nativo de Java, por lo que utilizamos **Docker**:
-1. En Render, crea un nuevo **Web Service**.
-2. Conecta tu repositorio de GitHub.
-3. Elige la carpeta raíz del proyecto (o especifica `backend` como el directorio raíz).
-4. El **Runtime** se detectará automáticamente como **Docker**.
-5. Render usará el `Dockerfile` que he creado en `/backend` para compilar y ejecutar tu aplicación automáticamente.
-6. Asegúrate de exponer el puerto `8080`.
-7. **IMPORTANTE:** Copia la URL pública generada (ej: `https://pokedex-api.onrender.com`).
-
-#### Despliegue del Frontend (Vercel / Netlify)
-1. Edita `src/environments/environment.ts` y pega la URL de tu backend en `apiUrl`.
-2. Conecta tu repo y selecciona el directorio `frontend`.
-3. Comando de construcción: `ng build`.
-4. Directorio de salida: `dist/pokedex-frontend/browser`.
+### Ramas del Repositorio
+- **`main`:** Versión actual frontend-only (desplegada en producción)
+- **`backup-version-backend-node`:** Versión anterior con backend Node.js (backup)
+- **`frontend-only`:** Rama de desarrollo (sincronizada con main)
 
 ---
 
@@ -102,20 +80,18 @@ Render no tiene un entorno nativo de Java, por lo que utilizamos **Docker**:
 
 ```text
 /
-├── backend/
-│   ├── src/main/java/com/pokemon/pokedex/
-│   │   ├── ControladorPokemon.java  <-- Endpoints REST
-│   │   ├── ServicioPokemon.java     <-- Lógica PokéAPI + Traducciones
-│   │   ├── TablaEfectividad.java    <-- Motor de tipos
-│   │   └── ModeloPokemon.java       <-- DTOs optimizados
 ├── frontend/
 │   ├── src/app/
 │   │   ├── components/
 │   │   │   ├── home/                <-- Grilla de generaciones
 │   │   │   ├── detail/              <-- Enciclopedia individual
 │   │   │   └── types-chart/         <-- Matriz y calculadora dual
+│   │   ├── data/
+│   │   │   ├── traducciones.ts      <-- Traducciones de tipos y stats
+│   │   │   ├── traducciones-tipos.ts
+│   │   │   └── tabla-efectividad.ts <-- Tabla completa de efectividad
 │   │   └── services/
-│   │       └── poke.service.ts      <-- Comunicación con BFF
+│   │       └── poke.service.ts      <-- Comunicación con PokéAPI
 ```
 
 ---
