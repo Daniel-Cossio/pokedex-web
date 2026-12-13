@@ -36,6 +36,11 @@ export interface ModeloMovimiento {
   metodo: string;
 }
 
+export interface EvoNode {
+  id: number;
+  nombre: string;
+}
+
 export interface ModeloPokemon {
   id: number;
   nombre: string;
@@ -50,8 +55,8 @@ export interface ModeloPokemon {
   generacion: string;
   gruposHuevo: string[];
   genero: string;
-  preEvolucion: string | null;
-  evolucionesFuturas: string[];
+  preEvolucion: EvoNode | null;
+  evolucionesFuturas: EvoNode[];
   debilidades: { [tipo: string]: number };
   resistencias: { [tipo: string]: number };
   inmunidades: { [tipo: string]: string };
@@ -74,7 +79,18 @@ export class PokeService {
         catchError(() => of(null))
       ),
     }).pipe(
-      map(({ base, species }) => this.construirPokemon(base, species))
+      switchMap(({ base, species }) => {
+        const pokemon = this.construirPokemon(base, species);
+        
+        if (species?.evolution_chain?.url) {
+          return this.http.get<any>(species.evolution_chain.url).pipe(
+            map(chain => this.procesarEvoluciones(pokemon, chain, id)),
+            catchError(() => of(pokemon))
+          );
+        }
+        
+        return of(pokemon);
+      })
     );
   }
 
@@ -274,9 +290,14 @@ export class PokeService {
       modelo.gruposHuevo = huevos;
 
       if (species.evolves_from_species) {
-        modelo.preEvolucion = capitalizar(species.evolves_from_species.name);
+        const url: string = species.evolves_from_species.url;
+        const parts = url.split('/').filter((p: string) => p !== '');
+        const id = parseInt(parts[parts.length - 1], 10);
+        modelo.preEvolucion = { id, nombre: capitalizar(species.evolves_from_species.name) };
       }
+    }
 
+    if (species) {
       for (const f of species.flavor_text_entries || []) {
         if (f.language?.name === 'es') {
           modelo.descripcion = (f.flavor_text || '').replace(/\n/g, ' ').replace(/\f/g, ' ');
@@ -286,6 +307,44 @@ export class PokeService {
     }
 
     return modelo;
+  }
+
+  private procesarEvoluciones(pokemon: ModeloPokemon, chain: any, pokemonId: string | number): ModeloPokemon {
+    const evoluciones: EvoNode[] = [];
+    const cadena: any[] = [];
+    
+    const chainNode = chain.chain;
+    if (!chainNode) return pokemon;
+
+    let actual = chainNode;
+    let encontrado = false;
+    
+    while (actual) {
+      if (actual.species) {
+        const url: string = actual.species.url;
+        const parts = url.split('/').filter((p: string) => p !== '');
+        const id = parseInt(parts[parts.length - 1], 10);
+        
+        cadena.push({ id, node: actual });
+        
+        if (id === parseInt(pokemonId.toString(), 10)) {
+          encontrado = true;
+        }
+      }
+      actual = actual.evolves_to?.[0] || null;
+    }
+
+    if (encontrado) {
+      const index = cadena.findIndex(item => item.id === parseInt(pokemonId.toString(), 10));
+      
+      for (let i = index + 1; i < cadena.length; i++) {
+        const item = cadena[i];
+        evoluciones.push({ id: item.id, nombre: capitalizar(item.node.species.name) });
+      }
+    }
+
+    pokemon.evolucionesFuturas = evoluciones;
+    return pokemon;
   }
 
   private cargarDescripcionesHabilidades(pokemon: ModeloPokemon): Observable<ModeloPokemon> {

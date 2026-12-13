@@ -1,95 +1,92 @@
 <div class="wiki-container fade-in">
-  <button class="btn-volver glass-panel" (click)="volver()">← Volver</button>
+  <button class="dcss-btn dcss-btn-sm btn-volver" (click)="volver()">← Volver</button>
 
   @if (loading()) {
-    <div class="loader-super"><div class="spinner"></div><p>Cargando Pokédex...</p></div>
+    <div class="loader"><div class="spinner"></div><p class="dcss-text-muted">Cargando Pokédex...</p></div>
   }
   @if (error()) {
-    <div class="glass-panel error-card">Pokémon no encontrado o error de conexión con el servidor.</div>
+    <div class="dcss-card error-card">Pokémon no encontrado o error de conexión.</div>
   }
 
   @if (pokemon() && !loading()) {
-    <!-- HERO HEADER -->
-    <div class="hero-header glass-panel">
-      <div class="header-titles">
-        <span class="gen-badge">{{ pokemon()!.generacion }}</span>
-        <h1>{{ pokemon()!.nombre }}</h1>
-        <p class="flavor-text">"{{ pokemon()!.descripcion }}"</p>
-        <div class="hero-meta">
-          <span>{{ pokemon()!.genero }}</span>
-          <span class="sep">·</span>
-          <span>📏 Altura: {{ pokemon()!.altura }} m</span>
-          <span class="sep">·</span>
-          <span>⚖️ Peso: {{ pokemon()!.peso }} kg</span>
+    <!-- HERO HEADER + IMAGEN + EVOLUCIONES (primera sección) -->
+    <div class="hero-section">
+      <div class="dcss-card hero-header">
+        <div class="header-titles">
+          <span class="dcss-badge dcss-badge-xs gen-badge">{{ pokemon()!.generacion }}</span>
+          <h2 class="poke-name">{{ pokemon()!.nombre }}</h2>
+          <p class="dcss-text-muted flavor-text">"{{ pokemon()!.descripcion }}"</p>
+          <div class="hero-meta dcss-text-secondary">
+            <span>{{ pokemon()!.genero }}</span>
+            <span class="sep">·</span>
+            <span>📏 {{ pokemon()!.altura }} m</span>
+            <span class="sep">·</span>
+            <span>⚖️ {{ pokemon()!.peso }} kg</span>
+          </div>
+          <div class="types-container">
+            @for (tipo of pokemon()!.tiposOriginales; track $index) {
+              <span class="dcss-badge dcss-badge-xs type-badge" [attr.data-type]="tipo">{{ pokemon()!.tiposEspanol[$index] | uppercase }}</span>
+            }
+          </div>
+        </div>
+        <div class="hero-right">
+          <div class="header-id dcss-text-muted">#{{ pokemon()!.id.toString().padStart(4,'0') }}</div>
         </div>
       </div>
-      <div class="hero-right">
-        <div class="header-id">#{{ pokemon()!.id.toString().padStart(4,'0') }}</div>
-        <div class="types-container">
-          @for (tipo of pokemon()!.tiposOriginales; track $index) {
-            <span class="type-badge" [attr.data-type]="tipo">{{ pokemon()!.tiposEspanol[$index] | uppercase }}</span>
+
+      <!-- Imagen y Evoluciones -->
+      <div class="dcss-card img-panel">
+        <img [src]="pokemon()!.imagen" [alt]="pokemon()!.nombre" class="main-image">
+        <div class="evo-block">
+          <h4 class="evo-title">🧬 Línea Evolutiva</h4>
+          @if (pokemon()!.preEvolucion) {
+            <div class="info-row">
+              <span class="dcss-text-muted">Evoluciona de:</span>
+              <b class="dcss-text-link evo-link" (click)="cargarPorId(pokemon()!.preEvolucion!.id)">{{ pokemon()!.preEvolucion!.nombre }}</b>
+            </div>
           }
+          @if (pokemon()!.evolucionesFuturas.length > 0) {
+            <div class="info-row"><span class="dcss-text-muted">Evoluciones:</span></div>
+            <div class="tag-list">
+              @for (evo of pokemon()!.evolucionesFuturas; track evo.id) {
+                <span class="dcss-badge dcss-badge-xs tag clickable" (click)="cargarPorId(evo.id)">{{ evo.nombre }} ↗</span>
+              }
+            </div>
+          } @else {
+            <div class="info-row dcss-text-muted">Es su forma final.</div>
+          }
+          <div class="info-row">
+            <span class="dcss-text-muted">🥚 Grupos Huevo:</span>
+            <span>{{ pokemon()!.gruposHuevo.join(' / ') || '—' }}</span>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- TABS -->
-    <div class="tabs-detail glass-panel">
-      <button class="tab-btn" [class.active]="tabActiva()==='info'"         (click)="cambiarTab('info')">📊 Estadísticas</button>
-      <button class="tab-btn" [class.active]="tabActiva()==='habilidades'"   (click)="cambiarTab('habilidades')">🌟 Habilidades</button>
-      <button class="tab-btn" [class.active]="tabActiva()==='movimientos'"   (click)="cambiarTab('movimientos')">⚔️ Movimientos</button>
-      <button class="tab-btn" [class.active]="tabActiva()==='efectividad'"   (click)="cambiarTab('efectividad')">🛡️ Efectividad</button>
+    <div class="tabs-detail">
+      <button class="dcss-btn dcss-btn-xs tab-btn" [class.dcss-btn-primary]="tabActiva()==='info'"         (click)="cambiarTab('info')">📊 Stats</button>
+      <button class="dcss-btn dcss-btn-xs tab-btn" [class.dcss-btn-primary]="tabActiva()==='habilidades'"   (click)="cambiarTab('habilidades')">🌟 Habilidades</button>
+      <button class="dcss-btn dcss-btn-xs tab-btn" [class.dcss-btn-primary]="tabActiva()==='movimientos'"   (click)="cambiarTab('movimientos')">⚔️ Movimientos</button>
+      <button class="dcss-btn dcss-btn-xs tab-btn" [class.dcss-btn-primary]="tabActiva()==='efectividad'"   (click)="cambiarTab('efectividad')">🛡️ Efectividad</button>
     </div>
 
-    <!-- ═══════════════════════════ TAB: INFO ═══════════════════════════ -->
+    <!-- ═══════════════════════════ TAB: INFO (solo Stats) ═══════════════════════════ -->
     @if (tabActiva() === 'info') {
-      <div class="layout-two-col">
-        <!-- Imagen -->
-        <section class="img-panel glass-panel">
-          <div class="glow-effect" [attr.data-type]="pokemon()!.tiposOriginales[0]"></div>
-          <img [src]="pokemon()!.imagen" [alt]="pokemon()!.nombre" class="main-image">
-          <!-- Evoluciones / Crianza -->
-          <div class="evo-block">
-            <h3>🧬 Línea Evolutiva</h3>
-            @if (pokemon()!.preEvolucion) {
-              <div class="info-row"><span class="label">Evoluciona de:</span>
-                <b class="evo-link" (click)="cargarPokemon(pokemon()!.preEvolucion!)">{{ pokemon()!.preEvolucion }}</b>
+      <div class="dcss-card center-panel">
+        <h4 class="stats-title">Estadísticas de Combate</h4>
+        <div class="stats-list">
+          @for (key of objectKeys(pokemon()!.estadisticasBase); track key) {
+            <div class="stat-row">
+              <span class="stat-name dcss-text-secondary">{{ key }}</span>
+              <span class="stat-num">{{ pokemon()!.estadisticasBase[key] }}</span>
+              <div class="progress-bg">
+                <div class="progress-bar"
+                     [style.width.%]="(pokemon()!.estadisticasBase[key] / 255) * 100"></div>
               </div>
-            }
-            @if (pokemon()!.evolucionesFuturas.length > 0) {
-              <div class="info-row"><span class="label">Evoluciones:</span></div>
-              <div class="tag-list">
-                @for (evo of pokemon()!.evolucionesFuturas; track evo) {
-                  <span class="tag clickable" (click)="cargarPokemon(evo)">{{ evo }} ↗</span>
-                }
-              </div>
-            } @else {
-              <div class="info-row"><span class="label">Es su forma final.</span></div>
-            }
-            <div class="info-row" style="margin-top:1rem">
-              <span class="label">🥚 Grupos Huevo:</span>
-              <span>{{ pokemon()!.gruposHuevo.join(' / ') || '—' }}</span>
             </div>
-          </div>
-        </section>
-
-        <!-- Stats -->
-        <section class="center-panel glass-panel">
-          <h2>Estadísticas de Combate</h2>
-          <div class="stats-list">
-            @for (key of objectKeys(pokemon()!.estadisticasBase); track key) {
-              <div class="stat-row">
-                <span class="stat-name">{{ key }}</span>
-                <span class="stat-num">{{ pokemon()!.estadisticasBase[key] }}</span>
-                <div class="progress-bg">
-                  <div class="progress-bar"
-                       [style.width.%]="(pokemon()!.estadisticasBase[key] / 255) * 100"
-                       [attr.data-type]="pokemon()!.tiposOriginales[0]"></div>
-                </div>
-              </div>
-            }
-          </div>
-        </section>
+          }
+        </div>
       </div>
     }
 
@@ -97,12 +94,12 @@
     @if (tabActiva() === 'habilidades') {
       <div class="abilities-grid fade-in">
         @for (hab of pokemon()!.habilidades; track hab.nombreOriginal) {
-          <div class="ability-card glass-panel" [class.hidden]="hab.esOculta">
+          <div class="dcss-card ability-card" [class.hidden]="hab.esOculta">
             <div class="ability-header">
               <span class="ability-name">{{ hab.nombre }}</span>
-              @if (hab.esOculta) { <span class="hidden-badge">Oculta</span> }
+              @if (hab.esOculta) { <span class="dcss-badge dcss-badge-sm hidden-badge">Oculta</span> }
             </div>
-            <p class="ability-desc">{{ hab.descripcion }}</p>
+            <p class="dcss-text-muted ability-desc">{{ hab.descripcion || 'Sin descripción disponible.' }}</p>
           </div>
         }
       </div>
@@ -111,17 +108,17 @@
     <!-- ════════════════════════ TAB: MOVIMIENTOS ════════════════════════ -->
     @if (tabActiva() === 'movimientos') {
       @if (loadingMovs()) {
-        <div class="loader"><div class="spinner"></div><p>Cargando movimientos...</p></div>
+        <div class="loader"><div class="spinner"></div><p class="dcss-text-muted">Cargando movimientos...</p></div>
       } @else if (movimientos()) {
         <div class="movs-container fade-in">
-          <div class="movs-tabs glass-panel">
+          <div class="movs-tabs">
             @for (met of metodosDisponibles(); track met) {
-              <button class="tab-btn" [class.active]="tabMovActiva()===met" (click)="tabMovActiva.set(met)">
+              <button class="dcss-btn dcss-btn-xs tab-btn" [class.dcss-btn-primary]="tabMovActiva()===met" (click)="tabMovActiva.set(met)">
                 {{ metodosLabel[met] || met }}
               </button>
             }
           </div>
-          <div class="movs-table-wrapper glass-panel">
+          <div class="dcss-card movs-table-wrapper">
             <table class="movs-table">
               <thead>
                 <tr>
@@ -132,7 +129,6 @@
                   <th>Pwr</th>
                   <th>Prec.</th>
                   <th>PP</th>
-                  <th>Descripción</th>
                 </tr>
               </thead>
               <tbody>
@@ -140,12 +136,11 @@
                   <tr>
                     @if (tabMovActiva()==='nivel') { <td class="nivel-cell">{{ mov.nivel ?? '—' }}</td> }
                     <td class="move-name">{{ mov.nombre }}</td>
-                    <td><span class="type-chip" [attr.data-type]="mov.tipo">{{ mov.tipoEspanol }}</span></td>
-                    <td><span class="cat-chip" [attr.data-cat]="mov.categoria">{{ mov.categoria }}</span></td>
+                    <td><span class="dcss-badge dcss-badge-sm type-chip" [attr.data-type]="mov.tipo">{{ mov.tipoEspanol }}</span></td>
+                    <td><span class="dcss-badge dcss-badge-sm cat-chip" [attr.data-cat]="mov.categoria">{{ mov.categoria }}</span></td>
                     <td class="num-cell">{{ mov.poder ?? '—' }}</td>
                     <td class="num-cell">{{ mov.precision ? mov.precision + '%' : '—' }}</td>
                     <td class="num-cell">{{ mov.pp }}</td>
-                    <td class="desc-cell">{{ mov.descripcion }}</td>
                   </tr>
                 }
               </tbody>
@@ -160,11 +155,11 @@
       <div class="efectividad-container fade-in">
         <!-- DEBILIDADES -->
         @if (pokemon()!.debilidades && objectKeys(pokemon()!.debilidades).length > 0) {
-          <div class="efect-section glass-panel">
-            <h3>🔴 Débil contra</h3>
+          <div class="dcss-card efect-section">
+            <h4 class="dcss-text-secondary">🔴 Débil contra</h4>
             <div class="efect-grid">
               @for (tipo of objectKeys(pokemon()!.debilidades); track tipo) {
-                <div class="efect-badge" [attr.data-type]="tipo">
+                <div class="dcss-badge dcss-badge-xs efect-badge" [attr.data-type]="tipo">
                   <span class="tipo-name">{{ (pokemon()!.traduccionTipos?.[tipo] || tipo) | uppercase }}</span>
                   <span class="mult-label">{{ multLabel(pokemon()!.debilidades[tipo]) }}</span>
                 </div>
@@ -175,11 +170,11 @@
 
         <!-- RESISTENCIAS -->
         @if (pokemon()!.resistencias && objectKeys(pokemon()!.resistencias).length > 0) {
-          <div class="efect-section glass-panel">
-            <h3>🟢 Resiste</h3>
+          <div class="dcss-card efect-section">
+            <h4 class="dcss-text-secondary">🟢 Resiste</h4>
             <div class="efect-grid">
               @for (tipo of objectKeys(pokemon()!.resistencias); track tipo) {
-                <div class="efect-badge resist" [attr.data-type]="tipo">
+                <div class="dcss-badge dcss-badge-xs efect-badge resist" [attr.data-type]="tipo">
                   <span class="tipo-name">{{ (pokemon()!.traduccionTipos?.[tipo] || tipo) | uppercase }}</span>
                   <span class="mult-label">{{ multLabel(pokemon()!.resistencias[tipo]) }}</span>
                 </div>
@@ -190,11 +185,11 @@
 
         <!-- INMUNIDADES -->
         @if (pokemon()!.inmunidades && objectKeys(pokemon()!.inmunidades).length > 0) {
-          <div class="efect-section glass-panel">
-            <h3>⚫ Inmune a</h3>
+          <div class="dcss-card efect-section">
+            <h4 class="dcss-text-secondary">⚫ Inmune a</h4>
             <div class="efect-grid">
               @for (tipo of objectKeys(pokemon()!.inmunidades); track tipo) {
-                <div class="efect-badge inmune" [attr.data-type]="tipo">
+                <div class="dcss-badge dcss-badge-xs efect-badge inmune" [attr.data-type]="tipo">
                   <span class="tipo-name">{{ (pokemon()!.traduccionTipos?.[tipo] || tipo) | uppercase }}</span>
                   <span class="mult-label">×0</span>
                 </div>

@@ -53,6 +53,10 @@ export class DetailComponent implements OnInit {
     });
   }
 
+  cargarPorId(id: number) {
+    this.router.navigate(['/pokemon', id]);
+  }
+
   cambiarTab(tab: Tab) {
     this.tabActiva.set(tab);
     if (tab === 'movimientos' && this.movimientos() === null) {

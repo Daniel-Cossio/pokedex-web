@@ -1,11 +1,11 @@
 <section class="home-container">
-  <div class="dcss-card tabs-container">
+  <div class="tabs-container">
     @for (gen of generaciones; track gen) {
       <button 
-        class="dcss-btn tab-btn" 
+        class="dcss-btn dcss-btn-xs tab-btn" 
         [class.dcss-btn-primary]="genActiva() === gen"
         (click)="cargarGeneracion(gen)">
-        Gen {{ gen }}
+        {{ gen }}
       </button>
     }
   </div>
@@ -13,13 +13,13 @@
   @if (loading()) {
     <div class="loader">
       <div class="spinner"></div>
-      <p>Cargando Generación {{ genActiva() }}...</p>
+      <p class="dcss-text-muted">Cargando Generación {{ genActiva() }}...</p>
     </div>
   } @else {
     <div class="pokemon-grid fade-in">
       @for (poke of pokemonList(); track poke.id) {
         <div class="dcss-card mini-card" (click)="verDetalle(poke.id)">
-          <span class="poke-id dcss-badge">#{{ poke.id.toString().padStart(3, '0') }}</span>
+          <span class="dcss-badge dcss-badge-sm poke-id">#{{ poke.id.toString().padStart(3, '0') }}</span>
           <img [src]="poke.imagen" [alt]="poke.nombre" loading="lazy">
           <h3 class="dcss-card-title">{{ poke.nombre }}</h3>
         </div>

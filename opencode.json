@@ -6,12 +6,22 @@
       "npm": "@ai-sdk/openai-compatible",
       "name": "Colab Tier 2 L4",
       "options": {
-        "baseURL": "https://just-battle-drops-rico.trycloudflare.com/v1",
+        "baseURL": "https://eligibility-cutting-marketplace-incentive.trycloudflare.com/v1",
         "apiKey": "sk-colab-tier2"
       },
       "models": {
         "qwen4-35b-a3b-cyber:iq3": {
-          "name": "Qwen4 35B-A3B Cyber IQ3_XXS",
+          "name": "Qwen4 35B-A3B Cyber IQ3_XXS (262k + Vision)",
+          "attachment": true,
+          "modalities": {
+            "input": [
+              "text",
+              "image"
+            ],
+            "output": [
+              "text"
+            ]
+          },
           "limit": {
             "context": 262144,
             "output": 16384
